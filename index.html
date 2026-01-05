@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Vishakha ✨</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{
+  height:100%;
+  background:#000;
+  color:#fff;
+  font-family:'Inter',system-ui,sans-serif;
+  overflow:hidden;
+}
+
+/* Background video */
+video{
+  position:fixed;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  filter:brightness(0.35);
+  z-index:-3;
+}
+
+/* Overlay */
+.overlay{
+  position:fixed;
+  inset:0;
+  background:
+    radial-gradient(circle at top,rgba(255,255,255,.08),transparent 50%),
+    linear-gradient(to bottom,#000,rgba(0,0,0,.6),#000);
+  z-index:-2;
+}
+
+/* Canvas layers */
+canvas{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+}
+#particles{z-index:-1}
+#fireworks{z-index:2}
+
+/* Content */
+.container{
+  height:100%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:2rem;
+}
+
+h1{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(2.8rem,6vw,4.5rem);
+  letter-spacing:.04em;
+  opacity:0;
+  animation:fadeUp 2s ease forwards;
+}
+
+h1 span{
+  display:block;
+  font-size:1.1rem;
+  letter-spacing:.3em;
+  text-transform:uppercase;
+  margin-bottom:.9rem;
+  opacity:.8;
+}
+
+p{
+  margin-top:1.4rem;
+  font-size:1.1rem;
+  line-height:1.8;
+  max-width:640px;
+  color:#ddd;
+  opacity:0;
+  animation:fadeUp 2s ease forwards;
+  animation-delay:1.6s;
+}
+
+/* Animations */
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(30px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+/* Balloons */
+.balloon{
+  position:absolute;
+  bottom:-15%;
+  width:36px;
+  height:50px;
+  border-radius:50%;
+  opacity:.75;
+  animation:float linear forwards;
+}
+.balloon::after{
+  content:"";
+  position:absolute;
+  bottom:-18px;
+  left:50%;
+  width:2px;
+  height:18px;
+  background:rgba(255,255,255,.6);
+}
+@keyframes float{
+  to{transform:translateY(-120vh)}
+}
+
+/* Start screen */
+#start{
+  position:fixed;
+  inset:0;
+  background:#000;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:1.2rem;
+  letter-spacing:.25em;
+  cursor:pointer;
+  z-index:10;
+}
+</style>
+</head>
+
+<body>
+
+<!-- Background video -->
+<video autoplay muted loop playsinline>
+  <source src="https://cdn.coverr.co/videos/coverr-night-sky-with-clouds-1607/1080p.mp4" type="video/mp4">
+</video>
+
+<div class="overlay"></div>
+
+<canvas id="particles"></canvas>
+<canvas id="fireworks"></canvas>
+
+<div id="start">TAP TO BEGIN ✨</div>
+
+<div class="container">
+  <div>
+    <h1>
+      <span>Happy Birthday</span>
+      Vishakha
+    </h1>
+    <p>
+      Some people leave a mark without even trying.  
+      They bring calm, warmth, and meaning just by being themselves.  
+      Today isn’t about noise — it’s about celebrating *you*.
+    </p>
+  </div>
+</div>
+
+<!-- Music -->
+<audio id="music" loop>
+  <source src="https://cdn.pixabay.com/audio/2023/10/03/audio_7b31b95f6b.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+/* START */
+const start=document.getElementById("start");
+const music=document.getElementById("music");
+
+start.onclick=()=>{
+  start.style.display="none";
+  music.volume=0.6;
+  music.play();
+  spawnBalloons();
+  setTimeout(startFireworks,14000); // fireworks after ~14s
+};
+
+/* PARTICLES */
+const pCanvas=document.getElementById("particles");
+const pCtx=pCanvas.getContext("2d");
+pCanvas.width=innerWidth;
+pCanvas.height=innerHeight;
+
+const particles=Array.from({length:100},()=>({
+  x:Math.random()*pCanvas.width,
+  y:Math.random()*pCanvas.height,
+  r:Math.random()*2+0.5,
+  v:Math.random()*0.25+0.1
+}));
+
+function animateParticles(){
+  pCtx.clearRect(0,0,pCanvas.width,pCanvas.height);
+  particles.forEach(p=>{
+    pCtx.beginPath();
+    pCtx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    pCtx.fillStyle="rgba(255,255,255,.6)";
+    pCtx.fill();
+    p.y-=p.v;
+    if(p.y<0)p.y=pCanvas.height;
+  });
+  requestAnimationFrame(animateParticles);
+}
+animateParticles();
+
+/* BALLOONS (LIMITED TIME) */
+function spawnBalloons(){
+  const colors=["#ff6b81","#ffd36e","#7ed6ff","#c77dff"];
+  for(let i=0;i<10;i++){
+    const b=document.createElement("div");
+    b.className="balloon";
+    b.style.left=Math.random()*100+"%";
+    b.style.background=colors[i%colors.length];
+    b.style.animationDuration=10+Math.random()*5+"s";
+    document.body.appendChild(b);
+    setTimeout(()=>b.remove(),16000);
+  }
+}
+
+/* FIREWORKS */
+const fCanvas=document.getElementById("fireworks");
+const fCtx=fCanvas.getContext("2d");
+fCanvas.width=innerWidth;
+fCanvas.height=innerHeight;
+let fireworks=[];
+
+function startFireworks(){
+  setInterval(()=>{
+    const x=Math.random()*fCanvas.width;
+    const y=Math.random()*fCanvas.height*0.5;
+    for(let i=0;i<40;i++){
+      fireworks.push({
+        x,y,
+        vx:(Math.random()-0.5)*6,
+        vy:(Math.random()-0.5)*6,
+        life:60,
+        color:`hsl(${Math.random()*360},100%,60%)`
+      });
+    }
+  },1200);
+}
+
+function animateFireworks(){
+  fCtx.clearRect(0,0,fCanvas.width,fCanvas.height);
+  fireworks.forEach((p,i)=>{
+    fCtx.beginPath();
+    fCtx.arc(p.x,p.y,2,0,Math.PI*2);
+    fCtx.fillStyle=p.color;
+    fCtx.fill();
+    p.x+=p.vx;
+    p.y+=p.vy;
+    p.life--;
+    if(p.life<=0)fireworks.splice(i,1);
+  });
+  requestAnimationFrame(animateFireworks);
+}
+animateFireworks();
+
+/* RESIZE */
+onresize=()=>{
+  pCanvas.width=fCanvas.width=innerWidth;
+  pCanvas.height=fCanvas.height=innerHeight;
+};
+</script>
+
+</body>
+</html>
